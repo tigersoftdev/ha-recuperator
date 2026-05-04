@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Recuperator logo">
+  <title>Recuperator</title>
+  <!-- Unit housing -->
+  <rect x="20" y="20" width="216" height="216" rx="28"
+        fill="#f8fafc" stroke="#0f172a" stroke-width="8"/>
+  <!-- Warm supply stream (red), left to right -->
+  <path d="M40 72 L168 72 L168 52 L220 88 L168 124 L168 104 L40 104 Z"
+        fill="#dc2626" stroke="#7f1d1d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Exhaust stream (blue), right to left -->
+  <path d="M216 152 L88 152 L88 132 L36 168 L88 204 L88 184 L216 184 Z"
+        fill="#2563eb" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round"/>
+</svg>

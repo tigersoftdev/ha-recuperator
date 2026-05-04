@@ -1,0 +1,66 @@
+# Ready-to-paste Lovelace card for a Wanas recuperator.
+#
+# 1. Copy this YAML.
+# 2. In Home Assistant, open any dashboard -> Edit -> "+" -> Manual -> paste.
+# 3. Replace ALL occurrences of "<DEVICE>" with the slug shown under
+#    Settings -> Devices & Services -> your recuperator (e.g. "wanas_combo_630_xf").
+#    If you have only one recuperator, this usually matches the friendly
+#    device name, lower-cased, spaces -> underscores.
+#
+# Uses ONLY core Lovelace cards (no custom dependencies).
+
+type: vertical-stack
+cards:
+  - type: tile
+    entity: sensor.<DEVICE>_outside_temperature
+    name: Outside
+    vertical: true
+    icon: mdi:thermometer
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.<DEVICE>_supply_airflow
+        name: Supply flow
+      - type: tile
+        entity: sensor.<DEVICE>_exhaust_airflow
+        name: Exhaust flow
+      - type: tile
+        entity: sensor.<DEVICE>_supply_temperature
+        name: Supply temp
+      - type: tile
+        entity: sensor.<DEVICE>_exhaust_temperature
+        name: Exhaust temp
+      - type: tile
+        entity: sensor.<DEVICE>_room_humidity
+        name: Humidity
+      - type: tile
+        entity: sensor.<DEVICE>_co2_day_zone
+        name: CO₂ day
+  - type: entities
+    title: Controls
+    entities:
+      - entity: select.<DEVICE>_manual_fan_speed
+      - entity: number.<DEVICE>_manual_target_temperature
+      - entity: switch.<DEVICE>_gwc
+      - entity: switch.<DEVICE>_bypass
+      - entity: switch.<DEVICE>_humidifier
+      - entity: switch.<DEVICE>_zone_damper
+  - type: entities
+    title: Modes & timers
+    entities:
+      - entity: number.<DEVICE>_holiday_duration
+      - entity: number.<DEVICE>_party_mode
+      - entity: number.<DEVICE>_fireplace_mode
+      - entity: number.<DEVICE>_heater_duration
+      - entity: number.<DEVICE>_cooler_duration
+  - type: entities
+    title: Status
+    entities:
+      - entity: sensor.<DEVICE>_filter_life
+      - entity: sensor.<DEVICE>_system_status
+      - entity: binary_sensor.<DEVICE>_heater_active
+      - entity: binary_sensor.<DEVICE>_cooler_active
+      - entity: binary_sensor.<DEVICE>_humidifier_active
+      - entity: binary_sensor.<DEVICE>_antifreeze_active

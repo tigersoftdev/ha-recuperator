@@ -1,0 +1,170 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to recuperator",
+        "description": "Enter the Modbus TCP connection details for your recuperator controller.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "TCP port",
+          "unit_id": "Modbus unit (slave) ID",
+          "scan_interval": "Polling interval (seconds)",
+          "language": "Entity language"
+        }
+      },
+      "manufacturer": {
+        "title": "Device manufacturer",
+        "data": {"manufacturer": "Manufacturer"}
+      },
+      "model": {
+        "title": "Device model",
+        "data": {"model": "Model"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to device. Check host, port and unit ID."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recuperator options",
+        "data": {
+          "unit_id": "Modbus unit (slave) ID",
+          "scan_interval": "Polling interval (seconds)",
+          "language": "Entity language"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "supply_airflow": {"name": "Supply airflow"},
+      "exhaust_airflow": {"name": "Exhaust airflow"},
+      "supply_fan_speed": {"name": "Supply fan speed"},
+      "exhaust_fan_speed": {"name": "Exhaust fan speed"},
+      "outside_temp": {"name": "Outside temperature"},
+      "exhaust_temp": {"name": "Exhaust temperature"},
+      "supply_temp": {"name": "Supply temperature"},
+      "room_temp": {"name": "Room temperature"},
+      "extra_temp": {"name": "Extra temperature"},
+      "filter_life_days": {"name": "Filter life"},
+      "error_code": {"name": "Error code"},
+      "any_error": {
+        "name": "System status",
+        "state": {"ok": "OK", "error": "Error"}
+      },
+      "heat_recovery_efficiency": {"name": "Heat recovery efficiency"},
+      "humidity_room": {"name": "Room humidity"},
+      "humidity_bathroom_1": {"name": "Bathroom 1 humidity"},
+      "humidity_bathroom_2": {"name": "Bathroom 2 humidity"},
+      "co2_day_ppm": {"name": "CO₂ day zone"},
+      "co2_night_ppm": {"name": "CO₂ night zone"},
+      "co2_day_humidity": {"name": "CO₂ day zone humidity"},
+      "co2_night_humidity": {"name": "CO₂ night zone humidity"},
+      "co2_day_temp": {"name": "CO₂ day zone temperature"},
+      "co2_night_temp": {"name": "CO₂ night zone temperature"},
+      "room_temp_sensor": {"name": "Room temperature (sensor)"},
+      "bathroom_1_temp": {"name": "Bathroom 1 temperature"},
+      "bathroom_2_temp": {"name": "Bathroom 2 temperature"},
+      "device_address": {"name": "Device address"},
+      "baud_rate": {"name": "Baud rate"},
+      "comm_params": {"name": "Communication parameters"},
+      "service_menu_states": {"name": "Service menu states"},
+      "firmware_version": {"name": "Firmware version"}
+    },
+    "binary_sensor": {
+      "gwc_status": {"name": "GWC active"},
+      "bypass_status": {"name": "Bypass active"},
+      "humidifier_status": {"name": "Humidifier active"},
+      "heater_status": {"name": "Heater active"},
+      "cooler_status": {"name": "Cooler active"},
+      "holiday_status": {"name": "Holiday mode active"},
+      "di_speed_1": {"name": "Digital input: speed 1"},
+      "di_speed_3": {"name": "Digital input: speed 3"},
+      "di_hood": {"name": "Kitchen hood input"},
+      "di_fire": {"name": "Fire alarm input"},
+      "antifreeze_status": {"name": "Antifreeze active"},
+      "primary_heater_status": {"name": "Primary heater active"},
+      "zone_damper_status": {"name": "Zone damper active"}
+    },
+    "switch": {
+      "gwc_enable": {"name": "GWC"},
+      "bypass_enable": {"name": "Bypass"},
+      "humidifier_enable": {"name": "Humidifier"},
+      "zone_damper_enable": {"name": "Zone damper"}
+    },
+    "number": {
+      "heater_days": {"name": "Heater duration"},
+      "cooler_days": {"name": "Cooler duration"},
+      "holiday_days": {"name": "Holiday duration"},
+      "fireplace_seconds": {"name": "Fireplace mode"},
+      "party_minutes": {"name": "Party mode"},
+      "manual_target_temp": {"name": "Manual target temperature"},
+      "speed_1_airflow": {"name": "Speed 1 airflow"},
+      "speed_2_airflow": {"name": "Speed 2 airflow"},
+      "speed_3_airflow": {"name": "Speed 3 airflow"},
+      "zone_1_end": {"name": "Zone 1 end"},
+      "zone_2_end": {"name": "Zone 2 end"},
+      "zone_3_end": {"name": "Zone 3 end"},
+      "zone_4_end": {"name": "Zone 4 end"},
+      "zone_1_temp": {"name": "Zone 1 target temperature"},
+      "zone_2_temp": {"name": "Zone 2 target temperature"},
+      "zone_3_temp": {"name": "Zone 3 target temperature"},
+      "zone_4_temp": {"name": "Zone 4 target temperature"},
+      "zone_5_temp": {"name": "Zone 5 target temperature"}
+    },
+    "select": {
+      "manual_fan_speed": {
+        "name": "Manual fan speed",
+        "state": {
+          "stop": "Stop",
+          "empty_house": "Empty house",
+          "work": "Work",
+          "airing": "Airing"
+        }
+      },
+      "day_of_week": {
+        "name": "Day of week",
+        "state": {
+          "sunday": "Sunday",
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday"
+        }
+      },
+      "zone_1_speed": {
+        "name": "Zone 1 fan speed",
+        "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      },
+      "zone_2_speed": {
+        "name": "Zone 2 fan speed",
+        "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      },
+      "zone_3_speed": {
+        "name": "Zone 3 fan speed",
+        "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      },
+      "zone_4_speed": {
+        "name": "Zone 4 fan speed",
+        "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      },
+      "zone_5_speed": {
+        "name": "Zone 5 fan speed",
+        "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      }
+    },
+    "date": {
+      "device_date": {"name": "Controller date"}
+    },
+    "time": {
+      "device_time": {"name": "Controller time"}
+    }
+  }
+}

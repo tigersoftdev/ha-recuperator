@@ -1,0 +1,170 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz z rekuperatorem",
+        "description": "Podaj dane połączenia Modbus TCP ze sterownikiem rekuperatora.",
+        "data": {
+          "host": "Adres IP / host",
+          "port": "Port TCP",
+          "unit_id": "Adres urządzenia (slave) Modbus",
+          "scan_interval": "Interwał odpytywania (sekundy)",
+          "language": "Język encji"
+        }
+      },
+      "manufacturer": {
+        "title": "Producent urządzenia",
+        "data": {"manufacturer": "Producent"}
+      },
+      "model": {
+        "title": "Model urządzenia",
+        "data": {"model": "Model"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z urządzeniem. Sprawdź host, port oraz adres slave."
+    },
+    "abort": {
+      "already_configured": "To urządzenie jest już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje rekuperatora",
+        "data": {
+          "unit_id": "Adres urządzenia (slave) Modbus",
+          "scan_interval": "Interwał odpytywania (sekundy)",
+          "language": "Język encji"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "supply_airflow": {"name": "Wydatek nawiewu"},
+      "exhaust_airflow": {"name": "Wydatek wywiewu"},
+      "supply_fan_speed": {"name": "Bieg nawiewu"},
+      "exhaust_fan_speed": {"name": "Bieg wywiewu"},
+      "outside_temp": {"name": "Temperatura zewnętrzna"},
+      "exhaust_temp": {"name": "Temperatura wyrzutowa"},
+      "supply_temp": {"name": "Temperatura nawiewowa"},
+      "room_temp": {"name": "Temperatura pomieszczenia"},
+      "extra_temp": {"name": "Temperatura dodatkowa"},
+      "filter_life_days": {"name": "Żywotność filtra"},
+      "error_code": {"name": "Kod błędu"},
+      "any_error": {
+        "name": "Stan systemu",
+        "state": {"ok": "OK", "error": "Błąd"}
+      },
+      "heat_recovery_efficiency": {"name": "Sprawność odzysku ciepła"},
+      "humidity_room": {"name": "Wilgotność – pokój"},
+      "humidity_bathroom_1": {"name": "Wilgotność – łazienka 1"},
+      "humidity_bathroom_2": {"name": "Wilgotność – łazienka 2"},
+      "co2_day_ppm": {"name": "CO₂ strefa dzienna"},
+      "co2_night_ppm": {"name": "CO₂ strefa nocna"},
+      "co2_day_humidity": {"name": "Wilgotność strefy dziennej"},
+      "co2_night_humidity": {"name": "Wilgotność strefy nocnej"},
+      "co2_day_temp": {"name": "Temperatura strefy dziennej"},
+      "co2_night_temp": {"name": "Temperatura strefy nocnej"},
+      "room_temp_sensor": {"name": "Temperatura pokoju (czujnik)"},
+      "bathroom_1_temp": {"name": "Temperatura łazienki 1"},
+      "bathroom_2_temp": {"name": "Temperatura łazienki 2"},
+      "device_address": {"name": "Adres urządzenia"},
+      "baud_rate": {"name": "Prędkość komunikacji"},
+      "comm_params": {"name": "Parametry komunikacji"},
+      "service_menu_states": {"name": "Stan menu serwisowego"},
+      "firmware_version": {"name": "Wersja oprogramowania"}
+    },
+    "binary_sensor": {
+      "gwc_status": {"name": "GWC aktywne"},
+      "bypass_status": {"name": "Bypass aktywny"},
+      "humidifier_status": {"name": "Nawilżacz aktywny"},
+      "heater_status": {"name": "Nagrzewnica aktywna"},
+      "cooler_status": {"name": "Chłodnica aktywna"},
+      "holiday_status": {"name": "Tryb urlop aktywny"},
+      "di_speed_1": {"name": "Wejście cyfrowe: bieg 1"},
+      "di_speed_3": {"name": "Wejście cyfrowe: bieg 3"},
+      "di_hood": {"name": "Wejście okapu"},
+      "di_fire": {"name": "Wejście p.poż"},
+      "antifreeze_status": {"name": "Antyzamarzanie aktywne"},
+      "primary_heater_status": {"name": "Nagrzewnica pierwotna aktywna"},
+      "zone_damper_status": {"name": "Przepustnica strefowa aktywna"}
+    },
+    "switch": {
+      "gwc_enable": {"name": "GWC"},
+      "bypass_enable": {"name": "Bypass"},
+      "humidifier_enable": {"name": "Nawilżacz"},
+      "zone_damper_enable": {"name": "Przepustnica strefowa"}
+    },
+    "number": {
+      "heater_days": {"name": "Czas nagrzewnicy"},
+      "cooler_days": {"name": "Czas chłodnicy"},
+      "holiday_days": {"name": "Czas urlopu"},
+      "fireplace_seconds": {"name": "Funkcja kominek"},
+      "party_minutes": {"name": "Funkcja impreza"},
+      "manual_target_temp": {"name": "Ręczna temperatura zadana"},
+      "speed_1_airflow": {"name": "Wydatek biegu 1"},
+      "speed_2_airflow": {"name": "Wydatek biegu 2"},
+      "speed_3_airflow": {"name": "Wydatek biegu 3"},
+      "zone_1_end": {"name": "Koniec strefy 1"},
+      "zone_2_end": {"name": "Koniec strefy 2"},
+      "zone_3_end": {"name": "Koniec strefy 3"},
+      "zone_4_end": {"name": "Koniec strefy 4"},
+      "zone_1_temp": {"name": "Temperatura strefy 1"},
+      "zone_2_temp": {"name": "Temperatura strefy 2"},
+      "zone_3_temp": {"name": "Temperatura strefy 3"},
+      "zone_4_temp": {"name": "Temperatura strefy 4"},
+      "zone_5_temp": {"name": "Temperatura strefy 5"}
+    },
+    "select": {
+      "manual_fan_speed": {
+        "name": "Ręczne sterowanie biegiem",
+        "state": {
+          "stop": "Postój",
+          "empty_house": "Pusty dom",
+          "work": "Praca",
+          "airing": "Wietrzenie"
+        }
+      },
+      "day_of_week": {
+        "name": "Dzień tygodnia",
+        "state": {
+          "sunday": "Niedziela",
+          "monday": "Poniedziałek",
+          "tuesday": "Wtorek",
+          "wednesday": "Środa",
+          "thursday": "Czwartek",
+          "friday": "Piątek",
+          "saturday": "Sobota"
+        }
+      },
+      "zone_1_speed": {
+        "name": "Bieg strefy 1",
+        "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      },
+      "zone_2_speed": {
+        "name": "Bieg strefy 2",
+        "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      },
+      "zone_3_speed": {
+        "name": "Bieg strefy 3",
+        "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      },
+      "zone_4_speed": {
+        "name": "Bieg strefy 4",
+        "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      },
+      "zone_5_speed": {
+        "name": "Bieg strefy 5",
+        "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      }
+    },
+    "date": {
+      "device_date": {"name": "Data sterownika"}
+    },
+    "time": {
+      "device_time": {"name": "Godzina sterownika"}
+    }
+  }
+}

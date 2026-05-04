@@ -1,0 +1,38 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --- Test / lint caches ---
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Editors / IDEs ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+
+# --- Home Assistant dev runtime (if anyone develops against a local HA) ---
+home-assistant.log*
+home-assistant_v2.db*
+.storage/
+secrets.yaml
+
+# --- Local Claude Code workspace / session artifacts ---
+.claude/
+prompts.txt

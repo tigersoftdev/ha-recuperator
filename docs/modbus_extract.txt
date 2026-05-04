@@ -1,0 +1,377 @@
+8. Modbus RTU
+
+Sterownik rekuperatora Wanas ST-340 V2 posiada dwa wbudowane porty komunikacyjne RS485
+typu slave, dziki kt�rym mona sterowa central wentylacyjn wykorzystujc protok�l Modbus
+RTU w trybie half-dupleks. Do sterowania zaleca si wykorzysta zlcze MODBUS 2.
+Sterowanie central oraz podgld biecych parametr�w moemy zrealizowa poprzez odczyt i zapis
+pojedynczego rejestru lub grupy rejestr�w.
+
+Domylne parametry transmisji danych:
+Prdko: 19200 b/s
+Bit parzystoci: parzysty (even)
+Bity danych: 8
+Bit stopu: 1
+Adres sterownika: 1
+Polecenia:
+0x03 � odczyt 16 bitowych rejestr�w;
+0x06 � zapis 16 bitowego rejestru;
+0x10 � zapis grupy 16 bitowych rejestr�w;
+
+                                                                 57
+   8.1. Lista rejestr�w Modbus RTU
+
+1   0   R  Wydatek             Aktualna     dziesitny 0 1600         0 - brak funkcji
+           nawiewu             warto w
+                                                                     XF, skok co 1
+           Wydatek                m3/h
+2   1   R  wywiewu                          dziesitny 0 1600    -    m3/h
+                             Aktualny bieg
+3   2   R Bieg nawiewu                      dziesitny 0   3     1    0 - post�j, 1-
+                               Aktualna
+                             temperatura                             pusty dom, 2 -
+
+4   3   R Bieg wywiewu                      dziesitny 0   3     1    praca, 3 -
+
+                                                                     wietrzenie
+
+5   4   R     Temp.                         dziesitny 0 65535        0=> 0�C
+           zewntrzna
+
+6   5   R    Temp.                          dziesitny 0 65535 -      65535=> -0,1�C
+           wyrzutowa
+                                                                     Spos�b
+
+              Temp.                                                  przeliczania
+           nawiewowa
+7   6   R                                   dziesitny 0 65535 -      opisany obok.
+
+                                                                     63066 - bld
+
+8   7   R    Temp.                          dziesitny 0 65535           czujnika
+           pomieszcz.                                                Skok co 0,1�C
+
+                                                                     Wyb�r dnia w
+
+                                                                     harmonogramie
+
+                                                                     dla kt�rego
+
+                                                                     bdzie
+
+                                                                     ustawiany
+
+                                                                     koniec strefy,
+
+                                                                     bieg strefy oraz
+
+9   8   R/W Dzie tygodnia       Program     dziesitny 0     6   0    temperatura
+                              tygodniowy                  1380        strefy; 0 -
+                                                 -
+                              Zastrzeone    dziesitny 15             niedziela, 1-
+
+                                 Strefa z                            poniedzialek, 2
+                               programu
+                             tygodniowego                            - wtorek, 3 -
+
+                                 Strefa z                            roda, 4 -
+                               programu
+                             tygodniowego                            czwartek, 5 -
+
+                                                                     pitek, 6 -
+
+                                                                     sobota
+
+10  9      Zastrzeone                                                Zastrzeone
+
+           Koniec strefy 1
+
+11  10  R/W (pocztek strefy                                     300
+
+           2)
+
+           Koniec strefy 2
+
+12  11  R/W (pocztek strefy                 dziesitny 30 1395 600    Warto
+
+           3)                                                        wyraona w
+
+           Koniec strefy 3                                           minutach. Skok
+
+13  12  R/W (pocztek strefy                 dziesitny 45 1410 900    co 15 minut.
+
+           4)
+
+           Koniec strefy 4
+
+14  13  R/W (pocztek strefy                 dziesitny 60  1425 1200
+
+           5)                               dziesitny 0
+                                            dziesitny 0
+15  14  R/W Bieg strefy 1                   dziesitny 0   3     1
+                                            dziesitny 0
+16  15  R/W Bieg strefy 2                   dziesitny 0   3     1    0 - post�j, 1 -
+                                            dziesitny 10             pusty dom, 2 -
+17  16  R/W Bieg strefy 3                                 3     1
+                                                                        praca, 3 -
+18  17  R/W Bieg strefy 4                                 3     1      wietrzenie
+
+19  18  R/W Bieg strefy 5                                 3     1     Skok co 1�C
+
+20  19  R/W Temp. strefy 1                                30    20
+
+                                    58
+21  20  R/W Temp. strefy 2      Strefa z         dziesitny 10  30   20
+                              programu                              20
+22  21  R/W Temp. strefy 3  tygodniowego         dziesitny 10  30   20
+                            Adres Modbus                            20
+23  22  R/W Temp. strefy 4     Prdko             dziesitny 10  30
+                             komunikacji
+24  23  R/W Temp. strefy 5                       dziesitny 10  30
+                             Zastrzeone
+25  24  R/W     Adres                            dziesitny 1   254  1
+             urzdzenia
+
+                                                                        0:2400; 1:4800;
+
+                                                                        2:9600;
+
+26  25  R/W  Baud Rate                           dziesitny 0   6    3   3:19200;
+                                                                        4:38400;
+
+                                                                        5:57600;
+
+                                                                        6:115200
+
+                                                                        0:N-8-1; 1:E-8-
+
+                                                                        1; 2:0-8-1; 3:N-
+
+                                                                        8-2; 4:E-8-2;5:0-
+
+                                                                        8-2
+
+27  26  R/W  Parametry                           dziesitny 0   5    1   Bit parzystoci:
+             komunikacji                                                  N - brak; E -
+
+                                                                        parzysty; 0-
+
+                                                                        nieparzysty. Bit
+
+                                                                        stopu 1 lub 2. 8
+
+                                                                        bit�w danych.
+
+28  27       Zastrzeone                          -          -       -   Zastrzeone
+
+29  28       Zastrzeone     Zastrzeone           -          -             Zastrzeone
+
+30  29  R    EXTRA TEMP       Aktualna           dziesitny 0 65535      Analogicznie jak
+                            temperatura                                       nr 5-8
+
+31  30  R    GWC                                 dziesitny 0   1    -
+
+32  31  R    Bypass                              dziesitny 0   1
+
+33  32  R    Nawilacz       Aktualny stan pracy dziesitny 0    1    -   0 � nieaktywne,
+
+34  33  R    Nagrzewnica    urzdzenia            dziesitny 0   1    -   1 � aktywne
+
+35  34  R    Chlodnica                           dziesitny 0   1    -
+
+36  35  R    Urlop                               dziesitny 0   1    -
+
+                                                                        0: Potrzeba
+
+37  36  R Wymiana filtra    Zuycie filtra        dziesitny 0   252  -     wymiany; 1-
+                                                                        252;ilo dni do
+
+                                                                        wymiany
+
+38  37  R    Bldy                                binarny       -    -   Tabela bld�w.
+
+39  38  R/W  GWC                                 dziesitny 0   1    0   0 - nieaktywne,
+                                                                          1 - aktywne
+40  39  R/W  Bypass                              dziesitny 0   1    0
+
+41  40 R/W   Nawilacz         Aktywacja!         dziesitny 0   1    0
+                            dezaktywacja.
+42  41  R/W Nagrzewnica                          dziesitny 0   180  0   Aktywacja na
+                                (Menu                                   maks. 180 dni.
+                               gl�wne)
+43  42       Chlodnica                           dziesitny 0   180  0   Aktywacja na
+                             Aktywacja /                                maks. 180 dni.
+                            Dezaktywacja.
+44  43  R/W   Urlop                              dziesitny 0   30   0   Aktywacja na
+        R/W                                                             maks. 30 dni.
+             Funkcja
+        R/W  kominek                                                    Aktywacja na
+
+45  44                                           dziesitny 0   180  0   maks. 180
+
+                                                                        sekund.
+
+             Funkcja                                                    Aktywacja na
+             impreza
+46  45  R/W                                      dziesitny 0   720  0   maks. 720
+
+                                                                        minut (12h)
+
+47  46  R Bieg 1 wejcie     Informacje o wejciu  dziesitny 0   1    -   0 - nieaktywne,
+                                  cyfrowym                                1 - aktywne
+48  47  R    Bieg 3 wejcie                       dziesitny  0  1    -
+
+49  48  R    Okap wejcie                         dziesitny 0   1    -
+
+                                           59
+50  49  R    P.Po wejcie                                dziesitny 0        1      -I
+
+51  50  R/W  Data                                       dziesitny                 -         Tabela data
+
+52  51  R/W  Godzina                                    dziesitny                 -         Tabela godzina
+
+53  52  R/W  Moc/Przeplyw       Zadana warto            dziesitny  1 / 10  100 /  15 / 100  Moc / Przeplyw
+                  bieg 1                                                   1600                  biegu 1
+
+54  53  R/W  Moc/Przeplyw       Zadana warto            dziesitny  1 / 10  100 /  40 / 200  Moc / Przeplyw
+                  bieg 2                                                   1600                  biegu 2
+
+55  54  R/W  Moc/Przeplyw       Zadana warto            dziesitny  1 / 10  100 /  100 /     Moc / Przeplyw
+                  bieg 3                                                   1600   1600           biegu 3
+
+56  55  R      Czujnik          Czujnik wilgotnoci      dziesitny  0       100    -
+             Wilgotnoci                 pok�j
+
+57  56  R      Czujnik          Czujnik wilgotnoci      dziesitny  0       100    -
+             Wilgotnoci              lazienka 1
+
+58  57  R      Czujnik          Czujnik wilgotnoci      dziesitny  0       100    -
+             Wilgotnoci              lazienka 2
+
+59  58  R    Czujnik Co2        Co2 PPM                 dziesitny 0 9999          -         Strefa Dzienna
+
+60  59  R    Czujnik Co2        Co2 PPM                 dziesitny 0 9999          -         Strefa Nocna
+
+61  60  R    Czujnik Co2        Co2 Wilgotno            dziesitny 0        100    -         Strefa Dzienna
+
+62  61  R    Czujnik Co2        Co2 Wilgotno            dziesitny 0        100    -         Strefa Nocna
+
+63  62  R/W  Przepustnica       Aktywacja/Dezaktywacja dziesitny   0       1      0         0 - nieaktywne,
+               strefowa                                                                       1 - aktywne
+
+64  63  R Antyzamarzanie        Antyzamarzanie          dziesitny 0        1      -         0 - nieaktywne,
+                                    (Odczyt)                                                  1 - aktywne
+
+65  64  R    Nagrzewnica        Nagrzewnica pierwotna   dziesitny  0       1      -         0 - nieaktywne,
+              pierwotna                  (Odczyt)                                             1 - aktywne
+
+66  65  R      Czujnik          Czujnik temperatura     dziesitny  0       65535  -
+             Wilgotnoci            pok�j (Odczyt)
+
+67  66  R      Czujnik          Czujnik temperatura     dziesitny  0       65535  -
+             Wilgotnoci         lazienka 1 (Odczyt)
+                                                                                            0=> 0�C
+
+68  67  R      Czujnik          Czujnik temperatura     dziesitny  0       65535  -         65535=> -0,1�C
+             Wilgotnoci         lazienka 2 (Odczyt)                                         63066 -- bld
+
+                                Co2 temperatura Strefa                                      czujnika
+                                    Dzienna (Odczyt)
+69  68  R    Czujnik Co2                                dziesitny  0       65535  -         Skok co 0,1�C
+
+70  69  R    Czujnik Co2        Co2 temperatura Strefa  dziesitny  0       65535  -
+                                     Nocna (Odczyt)
+
+71  70  R    Przepustnica       Aktualny stan pracy     dziesitny  0       1      0
+               strefowa              urzdzenia
+
+72  71  R    Odczyt stan�w Aktualny stan funkcji w      binarny    -       -      -
+
+             w menu serwis      menu serwis
+
+73  72  R/W    Sterowanie       Ustawianie biegu        dziesitny  0       3      -            0,1,2,3
+             rczne biegami            rcznie                                                odpowiadaj
+                                                                                            tym samym
+74  73              Sterowanie  Ustawianie zadanej      dziesitny  10      30     20
+        R/W rczne zadan                rcznie                                                  biegom
+
+                   temperatur                                                               Skok co 1�C
+
+75  74  R    Numer wersji       Numer wersji programu dziesitny    0       0      0
+               programu
+
+                                             60
+                                                                   Data
+
+   Dzie Dzie Dzie Dzie Dzie Miesic Miesic Miesic Miesic Rok Rok Rok Rok Rok Rok Rok
+
+   0           0     0      0     0        0           0           0           0  0       0       0        0     0     0           0
+
+                                                                 Godzina
+
+Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Minuty Minuty Minuty Minuty Minuty Minuty Minuty
+
+   0           0     0      0     0        0           0           0           0  0       0       0        0     0     0           0
+
+                                                             Bldy
+
+                   Czujnik  Czujnik EXTRA  EXTRA          Czujnik        Czujnik Czujnik Czujnik  Czujnik  Wentylator  Wentylator
+                  cinienia                                                                        temp.     nawiewu     wywiewu
+-  -     -  -  -  nawiewu   cinienia TEMP  TEMP           temp.          temp.    temp. temp.     czerpni
+
+                            wywiewu nawiewu zewntrzna  nawilacza wyrzutowej nawiewu wycigu
+
+00000             0         0     0           0              0              0     0          0       0        0        0
+
+   8.2.           Ustawienie daty i godziny
+
+Data
+
+                                                                Data
+
+   Dzie     Dzie  Dzie      Dzie  Dzie     Miesic      Miesic Miesic              Miesic  Rok Rok Rok Rok Rok Rok Rok
+     0        0     0         0     0         0                                      0     0000000
+                                                          0              0
+
+Value = Rok-2000 np.; 23=2023
+Bity od 1 do 7 reprezentuj rok. Rok zapisujemy odejmujc 2000
+Do zapisu danych naley wykorzysta przesunicie bitowe. Dzie przesuwamy o 11 bit�w, miesic o
+7, a roku nie przesuwamy.
+Przyklad zapisu daty: 31.01.2022
+
+                                                                Data
+
+   Dzie     Dzie  Dzie      Dzie  Dzie     Miesic      Miesic         Miesic      Miesic  Rok Rok Rok Rok Rok Rok Rok
+     1        1     1         1     1         0           0              0           1     0010110
+
+Godzina
+
+                                                                 Godzina
+
+Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Minuty Minuty Minuty Minuty Minuty Minuty Minuty
+
+   0           0     0      0     0        0           0           0           0  0       0       0        0     0     0           0
+
+Do zapisu danych naley wykorzysta przesunicie bitowe.
+Przyklad zapisu godziny 01:30
+
+                                                                 Godzina
+
+Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Godzina Minuty Minuty Minuty Minuty Minuty Minuty Minuty
+
+   0           0     0      0     0        0           0           0           1  0       0       1        1     1     1           0
+
+                                                                      61
+Aby ustawi dat i godzin niezbdny jest konwerter np.
+https://www.simonv.fr/TypesConvert/?integers
+Ustawianie godziny na sterowniku poprzez qmodmaster:
+1) Na stronie konwertera w trybie Auto wpisujemy godzin lub minuty (osobno), otrzymane
+
+    8 pierwszych bit�w godziny oraz minut lczymy.
+
+2) Wpisujemy w konwerter w trybie Binary. Otrzyman warto wpisujemy w program do
+    komunikacji modbus.
+
+                                                                 62
+Powyej kod na ustawienie godziny 12:55.
+Analogicznie naley ustawia dat: rok (7bit�w), miesic (4 bity) oraz dzie (5 bit�w).
+UWAGA ! W razie braku komunikacji przez protok�l Modbus RTU naley usun zwork.

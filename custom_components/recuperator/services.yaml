@@ -1,0 +1,10 @@
+resync_clock:
+  name: Resync controller clock
+  description: Write the current Home Assistant time (local timezone) into the recuperator controller's internal clock.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: The config entry ID of the recuperator (find it in Settings → Devices).
+      required: true
+      selector:
+        text:
