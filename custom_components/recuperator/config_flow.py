@@ -40,7 +40,7 @@ from .const import (
     DOMAIN,
     LANGUAGES,
 )
-from .models import MANUFACTURERS, model_names
+from .models import MANUFACTURERS, DeviceModel, get_model, model_names
 from .modbus_client import RecuperatorModbusClient, RecuperatorModbusError
 
 _LOGGER = logging.getLogger(__name__)
@@ -77,53 +77,23 @@ def _connection_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
 
 
 class RecuperatorConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle the initial setup wizard."""
+    """Handle the initial setup wizard.
+
+    Manufacturer and model are picked first so the connection probe can read a
+    register that only the selected controller implements — that validates the
+    gateway *and* the model choice in one round-trip.
+    """
 
     VERSION = 1
 
     def __init__(self) -> None:
-        self._connection: dict[str, Any] = {}
         self._manufacturer: str | None = None
+        self._device_model: DeviceModel | None = None
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            host = user_input[CONF_HOST].strip()
-            port = int(user_input[CONF_PORT])
-            unit_id = int(user_input[CONF_UNIT_ID])
-            scan_interval = int(user_input[CONF_SCAN_INTERVAL])
-            language = user_input[CONF_LANGUAGE]
-
-            unique_id = f"{host}:{port}:{unit_id}"
-            await self.async_set_unique_id(unique_id)
-            self._abort_if_unique_id_configured()
-
-            client = RecuperatorModbusClient(host=host, port=port, unit_id=unit_id)
-            try:
-                await client.probe()
-            except RecuperatorModbusError as err:
-                _LOGGER.debug("Probe failed: %s", err)
-                errors["base"] = "cannot_connect"
-            finally:
-                await client.close()
-
-            if not errors:
-                self._connection = {
-                    CONF_HOST: host,
-                    CONF_PORT: port,
-                    CONF_UNIT_ID: unit_id,
-                    CONF_SCAN_INTERVAL: scan_interval,
-                    CONF_LANGUAGE: language,
-                }
-                return await self.async_step_manufacturer()
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=_connection_schema(user_input),
-            errors=errors,
-        )
+        return await self.async_step_manufacturer(user_input)
 
     async def async_step_manufacturer(
         self, user_input: dict[str, Any] | None = None
@@ -151,14 +121,12 @@ class RecuperatorConfigFlow(ConfigFlow, domain=DOMAIN):
         options = model_names(self._manufacturer)
 
         if user_input is not None:
-            model = user_input[CONF_MODEL]
-            title = f"{self._manufacturer} {model}"
-            data = {
-                **self._connection,
-                CONF_MANUFACTURER: self._manufacturer,
-                CONF_MODEL: model,
-            }
-            return self.async_create_entry(title=title, data=data)
+            device_model = get_model(self._manufacturer, user_input[CONF_MODEL])
+            if device_model is not None:
+                self._device_model = device_model
+                return await self.async_step_connection()
+            # Unreachable via the UI (the selector validates against ``options``);
+            # re-show the form rather than blowing up on a hand-crafted request.
 
         schema = vol.Schema(
             {
@@ -168,6 +136,55 @@ class RecuperatorConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="model", data_schema=schema)
+
+    async def async_step_connection(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        assert self._device_model is not None
+        device_model = self._device_model
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            port = int(user_input[CONF_PORT])
+            unit_id = int(user_input[CONF_UNIT_ID])
+            scan_interval = int(user_input[CONF_SCAN_INTERVAL])
+            language = user_input[CONF_LANGUAGE]
+
+            unique_id = f"{host}:{port}:{unit_id}"
+            await self.async_set_unique_id(unique_id)
+            self._abort_if_unique_id_configured()
+
+            client = RecuperatorModbusClient(host=host, port=port, unit_id=unit_id)
+            try:
+                # Last register of this model's block: a controller with a
+                # smaller map answers "illegal data address".
+                await client.probe(device_model.total_registers - 1, 1)
+            except RecuperatorModbusError as err:
+                _LOGGER.debug("Probe failed: %s", err)
+                errors["base"] = "cannot_connect"
+            finally:
+                await client.close()
+
+            if not errors:
+                return self.async_create_entry(
+                    title=f"{device_model.manufacturer} {device_model.model}",
+                    data={
+                        CONF_HOST: host,
+                        CONF_PORT: port,
+                        CONF_UNIT_ID: unit_id,
+                        CONF_SCAN_INTERVAL: scan_interval,
+                        CONF_LANGUAGE: language,
+                        CONF_MANUFACTURER: device_model.manufacturer,
+                        CONF_MODEL: device_model.model,
+                    },
+                )
+
+        return self.async_show_form(
+            step_id="connection",
+            data_schema=_connection_schema(user_input),
+            errors=errors,
+        )
 
     @staticmethod
     @callback

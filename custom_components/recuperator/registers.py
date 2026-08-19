@@ -1,9 +1,12 @@
-"""Modbus register map for Wanas ST-340 V2 recuperator controller.
+"""Modbus register maps for the supported recuperator controllers.
 
 Single source of truth for every register, its access mode, encoding, and
-the Home Assistant platform it should surface on.
+the Home Assistant platform it should surface on. One tuple per controller:
 
-Temperature encoding per PDF (pages 57-58):
+* ``WANAS_ST340_REGISTERS``      — Wanas ST-340 V2 (75 registers)
+* ``HYUNDAI_HRS_PRO_REGISTERS``  — Hyundai HRS-PRO main control (23 registers)
+
+Wanas temperature encoding per PDF (pages 57-58):
     raw == 63066          -> sensor error (decoded to None)
     raw >= 32768          -> signed = raw - 65536 (negative temperatures)
     temp_c = signed * 0.1
@@ -25,7 +28,15 @@ from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any, Callable
 
-from .const import SENSOR_ERROR_RAW, TEMP_NEGATIVE_THRESHOLD
+from .const import (
+    HYUNDAI_CO2_PPM_PER_STEP,
+    HYUNDAI_CO2_RAW_MAX,
+    HYUNDAI_CO2_RAW_MIN,
+    HYUNDAI_TEMP_MAX_C,
+    HYUNDAI_TEMP_MIN_C,
+    SENSOR_ERROR_RAW,
+    TEMP_NEGATIVE_THRESHOLD,
+)
 
 
 class Platform(StrEnum):
@@ -69,6 +80,81 @@ def decode_humidity(raw: int) -> float | None:
     if raw > 1000:
         return None
     return round(raw * 0.1, 1)
+
+
+def decode_signed(raw: int) -> int:
+    """Interpret a 16-bit register as a signed integer."""
+    return raw - 65536 if raw >= TEMP_NEGATIVE_THRESHOLD else raw
+
+
+def encode_signed(value: float) -> int:
+    """Encode a signed integer into a 16-bit register value."""
+    raw = int(round(value))
+    if raw < 0:
+        raw += 65536
+    return raw & 0xFFFF
+
+
+def decode_temperature_whole(raw: int) -> int | None:
+    """Decode a whole-degree signed temperature register.
+
+    Used by controllers that report °C with 1 °C resolution and no dedicated
+    sensor-error sentinel; implausible readings decode to ``None`` so the
+    entity goes *unavailable* instead of showing garbage.
+    """
+    value = decode_signed(raw)
+    if not HYUNDAI_TEMP_MIN_C <= value <= HYUNDAI_TEMP_MAX_C:
+        return None
+    return value
+
+
+def decode_co2_ppm(raw: int) -> int | None:
+    """Decode the Hyundai CO₂ set-point register to ppm."""
+    if not HYUNDAI_CO2_RAW_MIN <= raw <= HYUNDAI_CO2_RAW_MAX:
+        return None
+    return int(round(raw * HYUNDAI_CO2_PPM_PER_STEP))
+
+
+def encode_co2_ppm(value: float) -> int:
+    """Encode ppm back to the Hyundai CO₂ set-point register value."""
+    raw = int(round(value / HYUNDAI_CO2_PPM_PER_STEP))
+    return max(HYUNDAI_CO2_RAW_MIN, min(HYUNDAI_CO2_RAW_MAX, raw))
+
+
+def bit_decoder(bit: int) -> Callable[[int], bool]:
+    """Build a decoder extracting a single bit from a bitmask register."""
+
+    def _decode(raw: int) -> bool:
+        return bool(raw >> bit & 1)
+
+    return _decode
+
+
+def value_map_decoder(values: tuple[int, ...]) -> Callable[[int], int | None]:
+    """Build a decoder mapping a raw value to its index in ``values``.
+
+    For selects whose raw register values are not consecutive. Unknown raw
+    values decode to ``None`` so the select reports no current option rather
+    than picking the wrong one.
+    """
+    lookup = {raw: index for index, raw in enumerate(values)}
+
+    def _decode(raw: int) -> int | None:
+        return lookup.get(raw)
+
+    return _decode
+
+
+def value_map_encoder(values: tuple[int, ...]) -> Callable[[Any], int]:
+    """Build an encoder mapping an option index back to its raw value."""
+
+    def _encode(index: Any) -> int:
+        i = int(index)
+        if not 0 <= i < len(values):
+            raise ValueError(f"option index out of range: {index}")
+        return values[i]
+
+    return _encode
 
 
 def decode_bool(raw: int) -> bool:
@@ -174,6 +260,25 @@ COMM_PARAM_OPTIONS: tuple[str, ...] = (
     "e_8_2",
     "o_8_2",
 )
+
+# Hyundai HRS-PRO fan speed (registers 10 & 11). The raw values are *not*
+# consecutive — the documented mapping is:
+#   0=stop, 2=speed 1, 3=speed 2, 5=speed 3, 8=speed 4, 9=speed 5,
+#   10=speed 6, 11=speed 7, 12=speed 8, 13=speed 9, 14=speed 10
+HYUNDAI_FAN_SPEED_OPTIONS: tuple[str, ...] = (
+    "stop",
+    "speed_1",
+    "speed_2",
+    "speed_3",
+    "speed_4",
+    "speed_5",
+    "speed_6",
+    "speed_7",
+    "speed_8",
+    "speed_9",
+    "speed_10",
+)
+HYUNDAI_FAN_SPEED_VALUES: tuple[int, ...] = (0, 2, 3, 5, 8, 9, 10, 11, 12, 13, 14)
 
 
 @dataclass(frozen=True, slots=True)
@@ -463,12 +568,140 @@ WANAS_ST340_REGISTERS: tuple[Register, ...] = (
 )
 
 
+_HYUNDAI_FAN_SPEED_DECODE = value_map_decoder(HYUNDAI_FAN_SPEED_VALUES)
+_HYUNDAI_FAN_SPEED_ENCODE = value_map_encoder(HYUNDAI_FAN_SPEED_VALUES)
+
+
+# Hyundai HRS-PRO "Tabela MODBUS" (manual page 23), parameters 00-22 mapped to
+# holding registers 0-22 on the main control board.
+#
+# Parameters 00 and 01 are documented as "Useless" over Modbus (they are
+# panel-only settings: auto-restart and electric-heater presence) and are
+# therefore not exposed. Registers 18 and 20 are bitmasks — the raw word is
+# kept as a diagnostic sensor and each documented bit gets its own binary
+# sensor sharing the same address.
+HYUNDAI_HRS_PRO_REGISTERS: tuple[Register, ...] = (
+    # --- Bypass thresholds (2-3) ---
+    # Bypass opens while X < T_outside < X + Y.
+    Register(2, Access.RW, Platform.NUMBER, "bypass_open_temp",
+             decode=_passthrough, encode=_identity_encode,
+             min_value=5, max_value=30, step=1, unit="°C",
+             device_class="temperature", entity_category="config",
+             icon="mdi:valve"),
+    Register(3, Access.RW, Platform.NUMBER, "bypass_open_range",
+             decode=_passthrough, encode=_identity_encode,
+             min_value=2, max_value=15, step=1, unit="°C",
+             entity_category="config", icon="mdi:valve"),
+    # --- Defrost settings (4-6) ---
+    Register(4, Access.RW, Platform.NUMBER, "defrost_interval",
+             decode=_passthrough, encode=_identity_encode,
+             min_value=15, max_value=99, step=1, unit="min",
+             entity_category="config", icon="mdi:snowflake-melt"),
+    Register(5, Access.RW, Platform.NUMBER, "defrost_start_temp",
+             decode=decode_signed, encode=encode_signed,
+             min_value=-9, max_value=5, step=1, unit="°C",
+             device_class="temperature", entity_category="config",
+             icon="mdi:snowflake-alert"),
+    Register(6, Access.RW, Platform.NUMBER, "defrost_duration",
+             decode=_passthrough, encode=_identity_encode,
+             min_value=2, max_value=20, step=1, unit="min",
+             entity_category="config", icon="mdi:snowflake-melt"),
+    # --- CO2 set-point (7): raw 0x28-0xC8 ⇒ 392-1960 ppm ---
+    Register(7, Access.RW, Platform.NUMBER, "co2_setpoint",
+             decode=decode_co2_ppm, encode=encode_co2_ppm,
+             min_value=392, max_value=1960, step=10, unit="ppm",
+             device_class="carbon_dioxide", entity_category="config",
+             icon="mdi:molecule-co2"),
+    # --- ModBus / ERV address (8): read-only, writing it would drop comms ---
+    Register(8, Access.R, Platform.SENSOR, "modbus_address",
+             decode=_passthrough, entity_category="diagnostic",
+             enabled_by_default=False),
+    # --- Unit on/off (9) ---
+    Register(9, Access.RW, Platform.SWITCH, "power",
+             decode=decode_bool, encode=encode_bool, icon="mdi:power"),
+    # --- Fan speeds (10-11): non-consecutive raw values ---
+    Register(10, Access.RW, Platform.SELECT, "supply_fan_speed",
+             decode=_HYUNDAI_FAN_SPEED_DECODE, encode=_HYUNDAI_FAN_SPEED_ENCODE,
+             options=HYUNDAI_FAN_SPEED_OPTIONS, icon="mdi:fan-chevron-up"),
+    Register(11, Access.RW, Platform.SELECT, "exhaust_fan_speed",
+             decode=_HYUNDAI_FAN_SPEED_DECODE, encode=_HYUNDAI_FAN_SPEED_ENCODE,
+             options=HYUNDAI_FAN_SPEED_OPTIONS, icon="mdi:fan-chevron-down"),
+    # --- Temperatures (12-15): whole signed °C ---
+    Register(12, Access.R, Platform.SENSOR, "room_temp",
+             decode=decode_temperature_whole, unit="°C",
+             device_class="temperature", state_class="measurement"),
+    Register(13, Access.R, Platform.SENSOR, "outside_temp",
+             decode=decode_temperature_whole, unit="°C",
+             device_class="temperature", state_class="measurement"),
+    Register(14, Access.R, Platform.SENSOR, "exhaust_temp",
+             decode=decode_temperature_whole, unit="°C",
+             device_class="temperature", state_class="measurement"),
+    Register(15, Access.R, Platform.SENSOR, "defrost_temp",
+             decode=decode_temperature_whole, unit="°C",
+             device_class="temperature", state_class="measurement"),
+    # --- External demand inputs (16-17) ---
+    Register(16, Access.R, Platform.BINARY_SENSOR, "external_on_off",
+             decode=decode_bool, icon="mdi:toggle-switch-outline"),
+    Register(17, Access.R, Platform.BINARY_SENSOR, "co2_demand",
+             decode=decode_bool, icon="mdi:molecule-co2"),
+    # --- Status bitmask (18) + its documented bits ---
+    Register(18, Access.R, Platform.SENSOR, "status_flags",
+             decode=_passthrough, entity_category="diagnostic",
+             enabled_by_default=False),
+    Register(18, Access.R, Platform.BINARY_SENSOR, "fire_alarm",
+             decode=bit_decoder(0), device_class="safety",
+             icon="mdi:fire-alert"),
+    Register(18, Access.R, Platform.BINARY_SENSOR, "bypass_status",
+             decode=bit_decoder(1), icon="mdi:valve-open"),
+    Register(18, Access.R, Platform.BINARY_SENSOR, "bypass_closed",
+             decode=bit_decoder(2), icon="mdi:valve-closed"),
+    Register(18, Access.R, Platform.BINARY_SENSOR, "defrosting",
+             decode=bit_decoder(3), icon="mdi:snowflake-melt"),
+    # --- Electrical heater stage (19) ---
+    Register(19, Access.R, Platform.SENSOR, "heater_stage",
+             decode=_passthrough, state_class="measurement",
+             icon="mdi:radiator"),
+    # --- Error bitmask (20) + its documented bits ---
+    Register(20, Access.R, Platform.SENSOR, "error_code",
+             decode=_passthrough, entity_category="diagnostic",
+             icon="mdi:alert"),
+    Register(20, Access.R, Platform.BINARY_SENSOR, "error_outside_temp",
+             decode=bit_decoder(2), device_class="problem",
+             entity_category="diagnostic", icon="mdi:thermometer-alert"),
+    Register(20, Access.R, Platform.BINARY_SENSOR, "error_defrost_temp",
+             decode=bit_decoder(3), device_class="problem",
+             entity_category="diagnostic", icon="mdi:thermometer-alert"),
+    Register(20, Access.R, Platform.BINARY_SENSOR, "error_room_temp",
+             decode=bit_decoder(4), device_class="problem",
+             entity_category="diagnostic", icon="mdi:thermometer-alert"),
+    Register(20, Access.R, Platform.BINARY_SENSOR, "error_eeprom",
+             decode=bit_decoder(5), device_class="problem",
+             entity_category="diagnostic", icon="mdi:memory"),
+    # --- Model configuration (21-22): read-only, ranges undocumented ---
+    Register(21, Access.R, Platform.SENSOR, "erv_model",
+             decode=_passthrough, entity_category="diagnostic",
+             enabled_by_default=False),
+    Register(22, Access.R, Platform.SENSOR, "defrost_model",
+             decode=_passthrough, entity_category="diagnostic",
+             enabled_by_default=False),
+)
+
+
 def index_by_key(regs: tuple[Register, ...]) -> dict[str, Register]:
     return {r.key: r for r in regs}
 
 
 def index_by_address(regs: tuple[Register, ...]) -> dict[int, Register]:
-    return {r.address: r for r in regs}
+    """Map address -> register.
+
+    Several registers may share an address (a bitmask word plus one entry per
+    bit). The first entry for an address wins, so list the whole-word register
+    before its bit registers.
+    """
+    out: dict[int, Register] = {}
+    for r in regs:
+        out.setdefault(r.address, r)
+    return out
 
 
 # pymodbus limit per request is 125; keep margin. Model-agnostic.

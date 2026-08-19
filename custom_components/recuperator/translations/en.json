@@ -1,7 +1,16 @@
 {
   "config": {
     "step": {
-      "user": {
+      "manufacturer": {
+        "title": "Device manufacturer",
+        "description": "Choose the manufacturer of your heat-recovery unit.",
+        "data": {"manufacturer": "Manufacturer"}
+      },
+      "model": {
+        "title": "Device model",
+        "data": {"model": "Model"}
+      },
+      "connection": {
         "title": "Connect to recuperator",
         "description": "Enter the Modbus TCP connection details for your recuperator controller.",
         "data": {
@@ -11,18 +20,10 @@
           "scan_interval": "Polling interval (seconds)",
           "language": "Entity language"
         }
-      },
-      "manufacturer": {
-        "title": "Device manufacturer",
-        "data": {"manufacturer": "Manufacturer"}
-      },
-      "model": {
-        "title": "Device model",
-        "data": {"model": "Model"}
       }
     },
     "error": {
-      "cannot_connect": "Cannot connect to device. Check host, port and unit ID."
+      "cannot_connect": "Cannot connect to device. Check host, port and unit ID, and that the selected model matches the controller."
     },
     "abort": {
       "already_configured": "This device is already configured."
@@ -74,7 +75,13 @@
       "baud_rate": {"name": "Baud rate"},
       "comm_params": {"name": "Communication parameters"},
       "service_menu_states": {"name": "Service menu states"},
-      "firmware_version": {"name": "Firmware version"}
+      "firmware_version": {"name": "Firmware version"},
+      "defrost_temp": {"name": "Defrost temperature"},
+      "heater_stage": {"name": "Electric heater stage"},
+      "modbus_address": {"name": "Modbus address"},
+      "status_flags": {"name": "Status flags"},
+      "erv_model": {"name": "ERV model selection"},
+      "defrost_model": {"name": "Defrost model"}
     },
     "binary_sensor": {
       "gwc_status": {"name": "GWC active"},
@@ -89,13 +96,23 @@
       "di_fire": {"name": "Fire alarm input"},
       "antifreeze_status": {"name": "Antifreeze active"},
       "primary_heater_status": {"name": "Primary heater active"},
-      "zone_damper_status": {"name": "Zone damper active"}
+      "zone_damper_status": {"name": "Zone damper active"},
+      "external_on_off": {"name": "External on/off signal"},
+      "co2_demand": {"name": "CO₂ demand signal"},
+      "fire_alarm": {"name": "Fire alarm"},
+      "bypass_closed": {"name": "Bypass closed"},
+      "defrosting": {"name": "Defrosting"},
+      "error_outside_temp": {"name": "Outside air sensor error"},
+      "error_defrost_temp": {"name": "Defrost sensor error"},
+      "error_room_temp": {"name": "Return air sensor error"},
+      "error_eeprom": {"name": "EEPROM error"}
     },
     "switch": {
       "gwc_enable": {"name": "GWC"},
       "bypass_enable": {"name": "Bypass"},
       "humidifier_enable": {"name": "Humidifier"},
-      "zone_damper_enable": {"name": "Zone damper"}
+      "zone_damper_enable": {"name": "Zone damper"},
+      "power": {"name": "Power"}
     },
     "number": {
       "heater_days": {"name": "Heater duration"},
@@ -115,7 +132,13 @@
       "zone_2_temp": {"name": "Zone 2 target temperature"},
       "zone_3_temp": {"name": "Zone 3 target temperature"},
       "zone_4_temp": {"name": "Zone 4 target temperature"},
-      "zone_5_temp": {"name": "Zone 5 target temperature"}
+      "zone_5_temp": {"name": "Zone 5 target temperature"},
+      "bypass_open_temp": {"name": "Bypass opening temperature"},
+      "bypass_open_range": {"name": "Bypass opening range"},
+      "defrost_interval": {"name": "Defrost interval"},
+      "defrost_start_temp": {"name": "Defrost start temperature"},
+      "defrost_duration": {"name": "Defrost duration"},
+      "co2_setpoint": {"name": "CO₂ set-point"}
     },
     "select": {
       "manual_fan_speed": {
@@ -158,6 +181,38 @@
       "zone_5_speed": {
         "name": "Zone 5 fan speed",
         "state": {"stop": "Stop", "empty_house": "Empty house", "work": "Work", "airing": "Airing"}
+      },
+      "supply_fan_speed": {
+        "name": "Supply fan speed",
+        "state": {
+          "stop": "Stop",
+          "speed_1": "Speed 1",
+          "speed_2": "Speed 2",
+          "speed_3": "Speed 3",
+          "speed_4": "Speed 4",
+          "speed_5": "Speed 5",
+          "speed_6": "Speed 6",
+          "speed_7": "Speed 7",
+          "speed_8": "Speed 8",
+          "speed_9": "Speed 9",
+          "speed_10": "Speed 10"
+        }
+      },
+      "exhaust_fan_speed": {
+        "name": "Exhaust fan speed",
+        "state": {
+          "stop": "Stop",
+          "speed_1": "Speed 1",
+          "speed_2": "Speed 2",
+          "speed_3": "Speed 3",
+          "speed_4": "Speed 4",
+          "speed_5": "Speed 5",
+          "speed_6": "Speed 6",
+          "speed_7": "Speed 7",
+          "speed_8": "Speed 8",
+          "speed_9": "Speed 9",
+          "speed_10": "Speed 10"
+        }
       }
     },
     "date": {

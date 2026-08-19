@@ -1,4 +1,4 @@
-"""Wanas recuperator integration (Modbus TCP)."""
+"""Recuperator integration (Modbus TCP)."""
 
 from __future__ import annotations
 

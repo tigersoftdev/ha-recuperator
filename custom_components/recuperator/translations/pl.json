@@ -1,7 +1,16 @@
 {
   "config": {
     "step": {
-      "user": {
+      "manufacturer": {
+        "title": "Producent urządzenia",
+        "description": "Wybierz producenta swojej centrali z odzyskiem ciepła.",
+        "data": {"manufacturer": "Producent"}
+      },
+      "model": {
+        "title": "Model urządzenia",
+        "data": {"model": "Model"}
+      },
+      "connection": {
         "title": "Połącz z rekuperatorem",
         "description": "Podaj dane połączenia Modbus TCP ze sterownikiem rekuperatora.",
         "data": {
@@ -11,18 +20,10 @@
           "scan_interval": "Interwał odpytywania (sekundy)",
           "language": "Język encji"
         }
-      },
-      "manufacturer": {
-        "title": "Producent urządzenia",
-        "data": {"manufacturer": "Producent"}
-      },
-      "model": {
-        "title": "Model urządzenia",
-        "data": {"model": "Model"}
       }
     },
     "error": {
-      "cannot_connect": "Nie można połączyć się z urządzeniem. Sprawdź host, port oraz adres slave."
+      "cannot_connect": "Nie można połączyć się z urządzeniem. Sprawdź host, port, adres slave oraz czy wybrany model odpowiada sterownikowi."
     },
     "abort": {
       "already_configured": "To urządzenie jest już skonfigurowane."
@@ -74,7 +75,13 @@
       "baud_rate": {"name": "Prędkość komunikacji"},
       "comm_params": {"name": "Parametry komunikacji"},
       "service_menu_states": {"name": "Stan menu serwisowego"},
-      "firmware_version": {"name": "Wersja oprogramowania"}
+      "firmware_version": {"name": "Wersja oprogramowania"},
+      "defrost_temp": {"name": "Temperatura odszraniania"},
+      "heater_stage": {"name": "Stopień nagrzewnicy elektrycznej"},
+      "modbus_address": {"name": "Adres Modbus"},
+      "status_flags": {"name": "Flagi stanu"},
+      "erv_model": {"name": "Wybór modelu centrali"},
+      "defrost_model": {"name": "Tryb odszraniania"}
     },
     "binary_sensor": {
       "gwc_status": {"name": "GWC aktywne"},
@@ -89,13 +96,23 @@
       "di_fire": {"name": "Wejście p.poż"},
       "antifreeze_status": {"name": "Antyzamarzanie aktywne"},
       "primary_heater_status": {"name": "Nagrzewnica pierwotna aktywna"},
-      "zone_damper_status": {"name": "Przepustnica strefowa aktywna"}
+      "zone_damper_status": {"name": "Przepustnica strefowa aktywna"},
+      "external_on_off": {"name": "Zewnętrzny sygnał zał./wył."},
+      "co2_demand": {"name": "Sygnał czujnika CO₂"},
+      "fire_alarm": {"name": "Alarm pożarowy"},
+      "bypass_closed": {"name": "Bypass zamknięty"},
+      "defrosting": {"name": "Odszranianie"},
+      "error_outside_temp": {"name": "Błąd czujnika powietrza świeżego"},
+      "error_defrost_temp": {"name": "Błąd czujnika odszraniania"},
+      "error_room_temp": {"name": "Błąd czujnika powietrza powrotnego"},
+      "error_eeprom": {"name": "Błąd pamięci EEPROM"}
     },
     "switch": {
       "gwc_enable": {"name": "GWC"},
       "bypass_enable": {"name": "Bypass"},
       "humidifier_enable": {"name": "Nawilżacz"},
-      "zone_damper_enable": {"name": "Przepustnica strefowa"}
+      "zone_damper_enable": {"name": "Przepustnica strefowa"},
+      "power": {"name": "Zasilanie"}
     },
     "number": {
       "heater_days": {"name": "Czas nagrzewnicy"},
@@ -115,7 +132,13 @@
       "zone_2_temp": {"name": "Temperatura strefy 2"},
       "zone_3_temp": {"name": "Temperatura strefy 3"},
       "zone_4_temp": {"name": "Temperatura strefy 4"},
-      "zone_5_temp": {"name": "Temperatura strefy 5"}
+      "zone_5_temp": {"name": "Temperatura strefy 5"},
+      "bypass_open_temp": {"name": "Temperatura otwarcia bypassu"},
+      "bypass_open_range": {"name": "Zakres otwarcia bypassu"},
+      "defrost_interval": {"name": "Interwał odszraniania"},
+      "defrost_start_temp": {"name": "Temperatura wejścia w odszranianie"},
+      "defrost_duration": {"name": "Czas odszraniania"},
+      "co2_setpoint": {"name": "Zadane stężenie CO₂"}
     },
     "select": {
       "manual_fan_speed": {
@@ -158,6 +181,38 @@
       "zone_5_speed": {
         "name": "Bieg strefy 5",
         "state": {"stop": "Postój", "empty_house": "Pusty dom", "work": "Praca", "airing": "Wietrzenie"}
+      },
+      "supply_fan_speed": {
+        "name": "Bieg nawiewu",
+        "state": {
+          "stop": "Postój",
+          "speed_1": "Bieg 1",
+          "speed_2": "Bieg 2",
+          "speed_3": "Bieg 3",
+          "speed_4": "Bieg 4",
+          "speed_5": "Bieg 5",
+          "speed_6": "Bieg 6",
+          "speed_7": "Bieg 7",
+          "speed_8": "Bieg 8",
+          "speed_9": "Bieg 9",
+          "speed_10": "Bieg 10"
+        }
+      },
+      "exhaust_fan_speed": {
+        "name": "Bieg wywiewu",
+        "state": {
+          "stop": "Postój",
+          "speed_1": "Bieg 1",
+          "speed_2": "Bieg 2",
+          "speed_3": "Bieg 3",
+          "speed_4": "Bieg 4",
+          "speed_5": "Bieg 5",
+          "speed_6": "Bieg 6",
+          "speed_7": "Bieg 7",
+          "speed_8": "Bieg 8",
+          "speed_9": "Bieg 9",
+          "speed_10": "Bieg 10"
+        }
       }
     },
     "date": {

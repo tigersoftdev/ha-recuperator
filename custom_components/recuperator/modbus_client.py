@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any
 
 from pymodbus.client import AsyncModbusTcpClient
 from pymodbus.exceptions import ConnectionException, ModbusException
@@ -130,7 +129,11 @@ class RecuperatorModbusClient:
                 _LOGGER.debug("Ignoring error while closing Modbus client")
             self._client = None
 
-    async def probe(self) -> dict[str, Any]:
-        """Read the firmware version register as a connection probe."""
-        regs = await self.read_holding(74, 1)
-        return {"firmware_version": regs[0]}
+    async def probe(self, address: int = 0, count: int = 1) -> list[int]:
+        """Read ``count`` registers as a connection probe.
+
+        Callers pass the last address of the selected model's block so that a
+        device which does not implement it answers with a Modbus exception —
+        that catches both an unreachable gateway and a mismatched model.
+        """
+        return await self.read_holding(address, count)

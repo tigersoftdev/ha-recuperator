@@ -15,8 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from .const import MANUFACTURER_WANAS
-from .registers import WANAS_ST340_REGISTERS, Register
+from .const import MANUFACTURER_HYUNDAI, MANUFACTURER_WANAS
+from .registers import HYUNDAI_HRS_PRO_REGISTERS, WANAS_ST340_REGISTERS, Register
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +36,7 @@ def _total_from_registers(regs: tuple[Register, ...]) -> int:
 
 
 _WANAS_ST340_TOTAL: Final[int] = _total_from_registers(WANAS_ST340_REGISTERS)
+_HYUNDAI_HRS_PRO_TOTAL: Final[int] = _total_from_registers(HYUNDAI_HRS_PRO_REGISTERS)
 
 
 WANAS_MODELS: Final[tuple[DeviceModel, ...]] = (
@@ -49,8 +50,18 @@ WANAS_MODELS: Final[tuple[DeviceModel, ...]] = (
                 WANAS_ST340_REGISTERS, _WANAS_ST340_TOTAL),
 )
 
+# Hyundai counter-flow PRO series (manual page 1). All nine share the same
+# HRS-PRO main control board and therefore the same register map; the number in
+# the model name is the nominal airflow in m³/h.
+HYUNDAI_MODELS: Final[tuple[DeviceModel, ...]] = tuple(
+    DeviceModel(MANUFACTURER_HYUNDAI, f"HRS-PRO{airflow}", airflow,
+                HYUNDAI_HRS_PRO_REGISTERS, _HYUNDAI_HRS_PRO_TOTAL)
+    for airflow in (150, 250, 350, 500, 650, 800, 1000, 1500, 2000)
+)
+
 MANUFACTURERS: Final[dict[str, tuple[DeviceModel, ...]]] = {
     MANUFACTURER_WANAS: WANAS_MODELS,
+    MANUFACTURER_HYUNDAI: HYUNDAI_MODELS,
 }
 
 
